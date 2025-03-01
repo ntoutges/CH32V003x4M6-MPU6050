@@ -1,0 +1,18 @@
+{
+  "name": "MPU6050",
+  "version": "1.0.0",
+  "description": "MPU-6050 6-axis motion tracking device library for CH32V003j4m6",
+  "keywords": "accelerometer, gyroscope, mpu6050, ch32v003, CH32V003j4m6",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shakir-abdo/CH32V003J4M6-MPU6050.git"
+  },
+  "authors": {
+    "name": "Shakir Abdo",
+    "email": "shicolare1@gmail.com"
+  },
+  "license": "MIT",
+  "frameworks": "ch32v003fun",
+  "platforms": "ch32v",
+  "headers": "mpu6050.h"
+}
