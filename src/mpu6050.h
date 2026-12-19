@@ -4,7 +4,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "ch32v003fun.h"
+#include "ch32fun.h"
 
 // MPU6050 I2C Address
 #define MPU6050_ADDR 0x68  // Default address when AD0 pin is grounded
