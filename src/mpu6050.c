@@ -24,8 +24,6 @@ bool mpu6050_init(void) {
     I2C1->CKCFGR = 120;  // 400kHz
     I2C1->CTLR1 |= I2C_CTLR1_PE;
 
-    Delay_Ms(100);  // Wait for MPU to stabilize
-
     // Check device ID
     uint8_t id;
     if (!i2c_read_multi(MPU6050_ADDR, MPU6050_WHO_AM_I, &id, 1)) {
@@ -190,47 +188,6 @@ bool mpu6050_testConnection(void) {
         return false;
     }
     return (id == 0x68);  // 0x68 is MPU6050 ID
-}
-
-// Simple calibration (removes bias)
-bool mpu6050_calibrate(void) {
-    mpu6050_raw_data_t raw_data;
-    int32_t accel_x_sum = 0, accel_y_sum = 0, accel_z_sum = 0;
-    int32_t gyro_x_sum = 0, gyro_y_sum = 0, gyro_z_sum = 0;
-    const int samples = 100;
-
-    // Collect multiple readings
-    for (int i = 0; i < samples; i++) {
-        if (!mpu6050_readRawData(&raw_data)) {
-            return false;
-        }
-
-        accel_x_sum += raw_data.accel_x;
-        accel_y_sum += raw_data.accel_y;
-        accel_z_sum += raw_data.accel_z;
-
-        gyro_x_sum += raw_data.gyro_x;
-        gyro_y_sum += raw_data.gyro_y;
-        gyro_z_sum += raw_data.gyro_z;
-
-        Delay_Ms(10);
-    }
-
-    // Calculate average offsets
-    int16_t accel_x_offset = accel_x_sum / samples;
-    int16_t accel_y_offset = accel_y_sum / samples;
-    int16_t accel_z_offset = (accel_z_sum / samples) -
-                             (int16_t)accel_scale_factor;  // Remove gravity
-
-    int16_t gyro_x_offset = gyro_x_sum / samples;
-    int16_t gyro_y_offset = gyro_y_sum / samples;
-    int16_t gyro_z_offset = gyro_z_sum / samples;
-
-    // MPU6050 doesn't have built-in offset registers that are easily accessible
-    // So we'll just keep these values and subtract them in the readData
-    // function
-
-    return true;
 }
 
 // I2C communication functions

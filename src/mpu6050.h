@@ -85,8 +85,7 @@ typedef struct {
 } mpu6050_raw_data_t;
 
 // Setup
-bool mpu6050_init(void);
-bool mpu6050_calibrate(void);
+bool mpu6050_init(void); // **MUST** be called > 200ms post-boot
 bool mpu6050_setAccelRange(mpu6050_accel_range_t range);
 bool mpu6050_setGyroRange(mpu6050_gyro_range_t range);
 bool mpu6050_setDLPFBandwidth(mpu6050_dlpf_bandwidth_t bandwidth);
