@@ -84,18 +84,22 @@ typedef struct {
     int16_t gyro_z;
 } mpu6050_raw_data_t;
 
-// Function prototypes
+// Setup
 bool mpu6050_init(void);
+bool mpu6050_calibrate(void);
 bool mpu6050_setAccelRange(mpu6050_accel_range_t range);
 bool mpu6050_setGyroRange(mpu6050_gyro_range_t range);
 bool mpu6050_setDLPFBandwidth(mpu6050_dlpf_bandwidth_t bandwidth);
+bool mpu6050_testConnection(void);
+
+// Read
 bool mpu6050_readData(mpu6050_data_t* data);
 bool mpu6050_readRawData(mpu6050_raw_data_t* data);
 float mpu6050_readTemperature(void);
+
+// Power Management
 void mpu6050_powerDown(void);
 void mpu6050_powerUp(void);
-bool mpu6050_testConnection(void);
-bool mpu6050_calibrate(void);
 
 // I2C communication functions
 bool i2c_write(uint8_t addr, uint8_t reg, uint8_t data);
