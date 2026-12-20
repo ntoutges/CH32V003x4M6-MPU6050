@@ -62,7 +62,16 @@ bool mpu6050_init(void) {
 
 // Set the accelerometer measurement range
 bool mpu6050_setAccelRange(mpu6050_accel_range_t range) {
-    if (!i2c_write(MPU6050_ADDR, MPU6050_ACCEL_CONFIG, range)) {
+    uint8_t config;
+    if (!i2c_read_multi(MPU6050_ADDR, MPU6050_ACCEL_CONFIG, &config, 1)) return false; // Readback config to avoid overwriting HPF field
+    
+    if (
+        !i2c_write(
+            MPU6050_ADDR,
+            MPU6050_ACCEL_CONFIG,
+            (config & ~(0x18)) | (range & 0x18)
+        )
+    ) {
         return false;
     }
 
@@ -113,6 +122,33 @@ bool mpu6050_setGyroRange(mpu6050_gyro_range_t range) {
 // Set digital low-pass filter bandwidth
 bool mpu6050_setDLPFBandwidth(mpu6050_dlpf_bandwidth_t bandwidth) {
     return i2c_write(MPU6050_ADDR, MPU6050_CONFIG, bandwidth & 0x07);
+}
+
+// Set digital high-pass filter bandwidth
+bool mpu6050_setDHPFBandwidth(mpu6050_dhpf_bandwidth_t bandwidth) {
+    uint8_t config;
+    if (!i2c_read_multi(MPU6050_ADDR, MPU6050_ACCEL_CONFIG, &config, 1)) return false; // Readback config to avoid overwriting AFS_SEL field
+
+    return i2c_write(
+        MPU6050_ADDR,
+        MPU6050_ACCEL_CONFIG,
+        (config & ~(0x07)) | (bandwidth & 0x07)
+    );
+}
+
+// Trigger interrupt when acceleration in some axis exceeds threshold
+// Set to 0 to disable interrupt
+bool mpu6050_setMotionThreshold(uint8_t threshold) {
+    
+    // Interrupt disabled
+    if (threshold == 0) {
+        if (!i2c_write(MPU6050_ADDR, MPU6050_INT_ENABLE, 0x00)) return false; // Disable interrupt generatino
+        return true;
+    }
+
+    if (!i2c_write(MPU6050_ADDR, MPU6050_MOT_THR, threshold)) return false; // Set motion threshold
+    if (!i2c_write(MPU6050_ADDR, MPU6050_MOT_DUR, 0x01)) return false; // Set motion duration
+    return i2c_write(MPU6050_ADDR, MPU6050_INT_ENABLE, 0x40);                  // Enable interrupt
 }
 
 // Read processed sensor data
@@ -169,6 +205,16 @@ float mpu6050_readTemperature(void) {
 
     int16_t temp = (int16_t)((buffer[0] << 8) | buffer[1]);
     return (temp / 340.0) + 36.53;  // According to datasheet
+}
+
+// Read and clear interrupt status register
+bool mpu6050_readMotionInterrupt(void) {
+    uint8_t status;
+    if (!i2c_read_multi(MPU6050_ADDR, MPU6050_INT_STATUS, &status, 1)) {
+        return false;
+    }
+
+    return status & 0x40;
 }
 
 // Power down the device

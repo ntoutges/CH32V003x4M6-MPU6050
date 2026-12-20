@@ -14,7 +14,10 @@
 #define MPU6050_CONFIG 0x1A        // Configuration
 #define MPU6050_GYRO_CONFIG 0x1B   // Gyroscope Configuration
 #define MPU6050_ACCEL_CONFIG 0x1C  // Accelerometer Configuration
+#define MPU6050_MOT_THR 0x1F       // Motion detection threshold
+#define MPU6050_MOT_DUR 0x20       // Motion detection duration
 #define MPU6050_FIFO_EN 0x23       // FIFO Enable
+#define MPU6050_INT_PIN 0x37       // Interrupt Pin
 #define MPU6050_INT_ENABLE 0x38    // Interrupt Enable
 #define MPU6050_INT_STATUS 0x3A    // Interrupt Status
 #define MPU6050_ACCEL_XOUT_H 0x3B  // Accelerometer X-axis High Byte
@@ -62,6 +65,16 @@ typedef enum {
     MPU6050_DLPF_BW_5 = 0x06
 } mpu6050_dlpf_bandwidth_t;
 
+// High Pass Filter settings
+typedef enum {
+    MPU6050_DHPF_BW_DISABLE = 0x00,
+    MPU6050_DHPF_BW_5 = 0x01,
+    MPU6050_DHPF_BW_2_5 = 0x02,
+    MPU6050_DHPF_BW_1_25 = 0x03,
+    MPU6050_DHPF_BW_0_63 = 0x04,
+    MPU6050_DHPF_BW_HOLD = 0x06,
+} mpu6050_dhpf_bandwidth_t;
+
 // Sensor data structure
 typedef struct {
     float accel_x;  // Acceleration in g
@@ -97,12 +110,15 @@ bool mpu6050_init(void); // **MUST** be called > 200ms post-boot
 bool mpu6050_setAccelRange(mpu6050_accel_range_t range);
 bool mpu6050_setGyroRange(mpu6050_gyro_range_t range);
 bool mpu6050_setDLPFBandwidth(mpu6050_dlpf_bandwidth_t bandwidth);
+bool mpu6050_setDHPFBandwidth(mpu6050_dhpf_bandwidth_t bandwidth);
 bool mpu6050_testConnection(void);
+bool mpu6050_setMotionThreshold(uint8_t threshold);
 
 // Read
 bool mpu6050_readData(mpu6050_data_t* data);
 bool mpu6050_readRawData(mpu6050_raw_data_t* data);
 float mpu6050_readTemperature(void);
+bool mpu6050_readMotionInterrupt(void);
 
 // Power Management
 void mpu6050_powerDown(void);
