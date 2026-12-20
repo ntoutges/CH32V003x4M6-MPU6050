@@ -181,6 +181,25 @@ void mpu6050_powerUp(void) {
     i2c_write(MPU6050_ADDR, MPU6050_PWR_MGMT_1, 0x00);  // Clear sleep bit
 }
 
+// Move device into cycle/sleep mode for power savings
+void mpu6050_setSleepMode(mpu6050_sleep_mode_t mode) {
+    
+    // Disable sleep mode, reenable all gyro + accelerometer
+    if (mode == MPU6050_MODE_ACTIVE) {
+        i2c_write(MPU6050_ADDR, MPU6050_PWR_MGMT_1, 0x00); // Turn off cycle mode, enable temperature sensing
+        i2c_write(MPU6050_ADDR, MPU6050_PWR_MGMT_2, 0x00); // Reenable gyro
+        return;
+    }
+
+    // Enable cycle mode, disable gyro + temperature
+    i2c_write(MPU6050_ADDR, MPU6050_PWR_MGMT_1, 0x28); // SLEEP = 0, CYCLE = 1, TEMP_DIS = 1
+    i2c_write(
+        MPU6050_ADDR,
+        MPU6050_PWR_MGMT_2,
+        0x07 | ((mode << 6) & 0xC0)
+    ); // XG = YG = ZG = 1
+}
+
 // Test connection to MPU6050
 bool mpu6050_testConnection(void) {
     uint8_t id;

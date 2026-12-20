@@ -84,6 +84,14 @@ typedef struct {
     int16_t gyro_z;
 } mpu6050_raw_data_t;
 
+typedef enum mpu6050_sleep_mode_t {
+    MPU6050_MODE_ACTIVE = 0xFF,     // Fully functional
+    MPU6050_MODE_CYCLE_1_25 = 0x00, // Accel-only, reading at 1.25 Hz
+    MPU6050_MODE_CYCLE_5 = 0x01,    // Accel-only, reading at 5 Hz
+    MPU6050_MODE_CYCLE_20 = 0x02,   // Accel-only, reading at 20 Hz
+    MPU6050_MODE_CYCLE_50 = 0x03,   // Accel-only, reading at 50 Hz
+} mpu6050_sleep_mode_t;
+
 // Setup
 bool mpu6050_init(void); // **MUST** be called > 200ms post-boot
 bool mpu6050_setAccelRange(mpu6050_accel_range_t range);
@@ -99,6 +107,7 @@ float mpu6050_readTemperature(void);
 // Power Management
 void mpu6050_powerDown(void);
 void mpu6050_powerUp(void);
+void mpu6050_setSleepMode(mpu6050_sleep_mode_t mode);
 
 // I2C communication functions
 bool i2c_write(uint8_t addr, uint8_t reg, uint8_t data);
